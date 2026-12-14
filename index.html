@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title id="pageTitle">yayee ♡</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --cream-bg: #F6F2ED;
+      --milk-card: #DAD1C6;
+      --cocoa-deep: #9C8F7F;
+      --cocoa-dark: #5C5248;
+      --cocoa-muted: #7D7062;
+      --pink-accent: #e58aa8;
+      --pink-deep: #cf6d8e;
+      --pink-soft: #ffe6ee;
+      --white-card: rgba(255, 255, 255, 0.92);
+      --shadow-warm: 0 12px 28px rgba(156, 143, 127, 0.18);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Quicksand', 'Mitr', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--cocoa-dark);
+      background-color: var(--cream-bg);
+      background-image:
+        radial-gradient(rgba(156, 143, 127, 0.24) 1.4px, transparent 1.4px),
+        radial-gradient(rgba(218, 209, 198, 0.55) 1.5px, transparent 1.5px),
+        linear-gradient(155deg, #F6F2ED 0%, #EFE9E1 55%, #E7DFD5 100%);
+      background-size: 34px 34px, 52px 52px, 100% 100%;
+      background-position: 0 0, 17px 26px, 0 0;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .floating-bg-img {
+      position: fixed;
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.88;
+      filter: drop-shadow(0 6px 14px rgba(156, 143, 127, 0.2));
+      animation: bgFloatDrift 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes bgFloatDrift {
+      0% { transform: translate(0px, 0px) rotate(-5deg) scale(0.96); }
+      40% { transform: translate(20px, -20px) rotate(5deg) scale(1.03); }
+      75% { transform: translate(-16px, -30px) rotate(-4deg) scale(1); }
+      100% { transform: translate(12px, 12px) rotate(4deg) scale(0.98); }
+    }
+
+    /* 1. หน้าแรก go to website */
+    .welcome-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .welcome-screen.hidden {
+      display: none;
+    }
+
+    .welcome-card {
+      width: 100%;
+      max-width: 365px;
+      background: var(--white-card);
+      backdrop-filter: blur(12px);
+      border: 2px solid var(--milk-card);
+      border-radius: 30px;
+      padding: 28px 20px 24px;
+      text-align: center;
+      box-shadow: var(--shadow-warm);
+      animation: cardAppear 0.38s ease;
+    }
+
+    @keyframes cardAppear {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .welcome-hero-img {
+      width: 102px;
+      height: 102px;
+      object-fit: contain;
+      margin: 0 auto 14px;
+      display: block;
+      animation: gentleBounce 3s ease-in-out infinite;
+    }
+
+    @keyframes gentleBounce {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .welcome-message {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--cocoa-dark);
+      line-height: 1.75;
+      margin-bottom: 20px;
+      word-break: break-word;
+    }
+
+    .pink-pill-btn {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 24px;
+      border: 2px solid #ffffff;
+      background: linear-gradient(135deg, #f4a4be, var(--pink-deep));
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(207, 109, 142, 0.3);
+      transition: transform 0.16s ease;
+    }
+
+    .pink-pill-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* หน้าต่อมา */
+    .main-screen {
+      display: none;
+      width: 100%;
+      max-width: 412px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .main-screen.active {
+      display: block;
+      animation: cardAppear 0.38s ease;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .top-chip-btn {
+      background: var(--white-card);
+      border: 1.5px solid var(--milk-card);
+      color: var(--cocoa-dark);
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(156, 143, 127, 0.12);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .top-chip-btn.playing {
+      border-color: var(--pink-deep);
+      color: var(--pink-deep);
+      background: var(--pink-soft);
+    }
+
+    /* การ์ดโปรไฟล์ */
+    .profile-card {
+      background: var(--white-card);
+      border: 2px solid var(--milk-card);
+      border-radius: 28px;
+      padding: 12px 14px 20px;
+      text-align: center;
+      box-shadow: var(--shadow-warm);
+      margin-bottom: 16px;
+    }
+
+    .banner-box {
+      width: 100%;
+      height: 152px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1.5px solid var(--milk-card);
+      background: var(--milk-card);
+    }
+
+    .banner-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      margin: -54px auto 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+    }
+
+    .avatar-circle {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: var(--cream-bg);
+      position: relative;
+      z-index: 1;
+    }
+
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .shop-heading-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 2px;
+    }
+
+    .shop-name {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--cocoa-dark);
+    }
+
+    .name-side-gif {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      animation: gentleBounce 2.8s ease-in-out infinite;
+    }
+
+    .bio-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: var(--cream-bg);
+      border: 1.5px dashed var(--cocoa-deep);
+      font-size: 13.5px;
+      line-height: 1.85;
+      color: var(--cocoa-muted);
+      white-space: pre-line;
+      text-align: center;
+    }
+
+    /* คอนแทคและลิงก์ */
+    .contact-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .contact-card {
+      background: var(--white-card);
+      border: 1.5px solid var(--milk-card);
+      border-radius: 20px;
+      padding: 13px 16px;
+      text-decoration: none;
+      color: var(--cocoa-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(156, 143, 127, 0.12);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .contact-card:hover {
+      border-color: var(--cocoa-deep);
+    }
+
+    .contact-card:active {
+      transform: scale(0.98);
+    }
+
+    .contact-label {
+      word-break: break-word;
+    }
+
+    .contact-arrow {
+      color: var(--pink-deep);
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    /* ระบบโพสต์ภาพแบบเลื่อนไปมา */
+    .posts-section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .post-group-card {
+      background: var(--white-card);
+      border: 2px solid var(--milk-card);
+      border-radius: 24px;
+      padding: 14px;
+      box-shadow: var(--shadow-warm);
+    }
+
+    .post-group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+
+    .post-group-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--cocoa-dark);
+    }
+
+    .post-swipe-hint {
+      font-size: 11.5px;
+      color: var(--cocoa-deep);
+      font-weight: 600;
+    }
+
+    .post-carousel {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--cocoa-deep) var(--cream-bg);
+    }
+
+    .post-carousel::-webkit-scrollbar {
+      height: 5px;
+    }
+
+    .post-carousel::-webkit-scrollbar-thumb {
+      background: var(--cocoa-deep);
+      border-radius: 10px;
+    }
+
+    .post-thumb-card {
+      flex: 0 0 calc(50% - 5px);
+      background: var(--cream-bg);
+      border: 1.5px solid var(--milk-card);
+      border-radius: 18px;
+      padding: 8px;
+      scroll-snap-align: start;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .post-thumb-card:hover {
+      border-color: var(--pink-accent);
+      transform: translateY(-2px);
+    }
+
+    .post-square-frame {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--milk-card);
+    }
+
+    .post-square-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .post-thumb-caption {
+      margin-top: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cocoa-dark);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ข้อความขอบคุณล่างสุด */
+    .footer-thanks {
+      text-align: center;
+      padding: 10px 0 8px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--cocoa-deep);
+      letter-spacing: 0.4px;
+    }
+
+    /* Modal ดูรูปขนาดจริง */
+    .lightbox-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(65, 55, 46, 0.88);
+      backdrop-filter: blur(8px);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .lightbox-modal.active {
+      display: flex;
+    }
+
+    .lightbox-box {
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      background: var(--cream-bg);
+      border: 2px solid var(--milk-card);
+      border-radius: 24px;
+      padding: 14px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .lightbox-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .lightbox-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--cocoa-dark);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lightbox-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--pink-deep);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 74vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 16px;
+      display: block;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <audio id="bgMusic" loop preload="auto" playsinline src="https://file.garden/asG8Gt-rqWIpi3II/playing%20dangerous.mp3"></audio>
+
+  <img src="https://files.catbox.moe/w4j0wy.gif" alt="" class="floating-bg-img" style="top: 10%; left: 5%; animation-duration: 11.5s;">
+  <img src="https://files.catbox.moe/w4j0wy.gif" alt="" class="floating-bg-img" style="top: 44%; right: 5%; width: 48px; height: 48px; animation-duration: 13s; animation-delay: -4s;">
+  <img src="https://files.catbox.moe/w4j0wy.gif" alt="" class="floating-bg-img" style="bottom: 14%; left: 7%; width: 46px; height: 46px; animation-duration: 10.5s; animation-delay: -6s;">
+
+  <!-- หน้า 1: go to website -->
+  <section class="welcome-screen" id="welcomeScreen">
+    <div class="welcome-card">
+      <img id="welcomeImg" src="https://files.catbox.moe/6wc7c0.gif" alt="yayee" class="welcome-hero-img">
+      <div class="welcome-message" id="welcomeMessageText">welcome to my store 𐄙֯꒰ ྀི̂݁. ̫༷.ᐢ݂̂֯꒱:֯ㅤ♡̶༷𐄙</div>
+      <button type="button" class="pink-pill-btn" id="goToWebsiteBtn" onclick="enterMainPage()">come on babe let’s go &gt;&lt;</button>
+    </div>
+  </section>
+
+  <!-- หน้าต่อมา -->
+  <main class="main-screen" id="mainScreen">
+    <div class="top-bar">
+      <button type="button" class="top-chip-btn" onclick="backToWelcome()">← หน้าแรก</button>
+      <button type="button" class="top-chip-btn" id="musicBtn" onclick="toggleMusic(event)">♫ เพลง</button>
+    </div>
+
+    <div class="profile-card">
+      <div class="banner-box">
+        <img id="bannerImg" src="https://files.catbox.moe/lokxpg.gif" alt="Banner">
+      </div>
+
+      <div class="avatar-wrap">
+        <div class="avatar-circle">
+          <img id="profileImg" src="https://files.catbox.moe/wp74ct.jpeg" alt="Profile">
+        </div>
+        <img id="profileFrameImg" class="avatar-frame" src="https://files.catbox.moe/b2xa8f.png" alt="Frame">
+      </div>
+
+      <div class="shop-heading-row">
+        <span class="shop-name" id="shopNameText">yayee ♡</span>
+        <img id="nameSideImg" class="name-side-gif" src="https://files.catbox.moe/w4j0wy.gif" alt="Decor">
+      </div>
+
+      <div class="bio-box" id="bioText">welcome to my shop na ka
+ไม่อนุญาตให้แคปภาพไปเข้ากับคนอื่นนะคะ
+ปกติจะตอบเลยทันทีถ้า 5 นาทีแล้วยังไม่ตอบสามารถทักซ้ำได้เลยนะคะ :3</div>
+    </div>
+
+    <!-- คอนแทค -->
+    <div class="contact-stack" id="contactList"></div>
+
+    <!-- โพสต์ภาพแบบเลื่อนไปมาได้ -->
+    <div class="posts-section" id="postsSection"></div>
+
+    <!-- ข้อความขอบคุณข้างล่างสุด -->
+    <div class="footer-thanks" id="footerThanksText">thank you ♡</div>
+  </main>
+
+  <!-- Modal ดูรูปขนาดจริง -->
+  <div class="lightbox-modal" id="lightboxModal" onclick="closeLightbox(event)">
+    <div class="lightbox-box" onclick="event.stopPropagation()">
+      <div class="lightbox-top">
+        <span class="lightbox-title" id="lightboxTitle">รูปภาพ</span>
+        <button type="button" class="lightbox-close" onclick="closeLightbox()">×</button>
+      </div>
+      <img id="lightboxImg" class="lightbox-img" src="" alt="">
+    </div>
+  </div>
+
+  <script>
+    const DB_COLLECTION = "yayee_config_v1";
+    const DEFAULT_MUSIC = "https://file.garden/asG8Gt-rqWIpi3II/playing%20dangerous.mp3";
+
+    const DEFAULT_CONTACTS = [
+      { label: "line me : https://lin.ee/r9cCPkN", url: "https://lin.ee/r9cCPkN" },
+      { label: "𓈒 credit ♡ https://yayee-ivory.vercel.app", url: "https://yayee-ivory.vercel.app" }
+    ];
+
+    const DEFAULT_POST_GROUPS = [
+      { title: "from 1", items: [] },
+      { title: "from 2", items: [] }
+    ];
+
+    const DEFAULTS = {
+      welcomeImg: "https://files.catbox.moe/6wc7c0.gif",
+      welcomeMessage: "welcome to my store 𐄙֯꒰ ྀི̂݁. ̫༷.ᐢ݂̂֯꒱:֯ㅤ♡̶༷𐄙",
+      goToWebsiteLabel: "come on babe let’s go ><",
+      bannerImg: "https://files.catbox.moe/lokxpg.gif",
+      profileImg: "https://files.catbox.moe/wp74ct.jpeg",
+      profileFrameImg: "https://files.catbox.moe/b2xa8f.png",
+      nameSideImg: "https://files.catbox.moe/w4j0wy.gif",
+      shopName: "yayee ♡",
+      bioText: "welcome to my shop na ka\nไม่อนุญาตให้แคปภาพไปเข้ากับคนอื่นนะคะ\nปกติจะตอบเลยทันทีถ้า 5 นาทีแล้วยังไม่ตอบสามารถทักซ้ำได้เลยนะคะ :3",
+      contacts: DEFAULT_CONTACTS,
+      postGroups: DEFAULT_POST_GROUPS,
+      footerThanks: "thank you ♡",
+      musicUrl: DEFAULT_MUSIC
+    };
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCpAGDSy1NRgmLV_g7qJrCpwOhU9MrfQyY",
+      authDomain: "benefitie.firebaseapp.com",
+      projectId: "benefitie",
+      storageBucket: "benefitie.firebasestorage.app",
+      messagingSenderId: "270365672215",
+      appId: "1:270365672215:web:230d1491091e26ce83ed52"
+    };
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const audio = document.getElementById("bgMusic");
+    const musicBtn = document.getElementById("musicBtn");
+    let manuallyPaused = false;
+    let currentPostGroups = DEFAULT_POST_GROUPS.map(g => ({ ...g, items: [] }));
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function syncMusicState() {
+      if (!audio.paused) {
+        musicBtn.classList.add("playing");
+        musicBtn.textContent = "♪ กำลังเล่น";
+      } else {
+        musicBtn.classList.remove("playing");
+        musicBtn.textContent = "♫ เพลง";
+      }
+    }
+
+    audio.addEventListener("play", syncMusicState);
+    audio.addEventListener("pause", syncMusicState);
+
+    function playMusic() {
+      if (manuallyPaused) return;
+      if (!audio.getAttribute("src")) audio.setAttribute("src", DEFAULT_MUSIC);
+      audio.play().catch(() => {});
+    }
+
+    function toggleMusic(e) {
+      if (e) e.stopPropagation();
+      if (!audio.getAttribute("src")) audio.setAttribute("src", DEFAULT_MUSIC);
+      if (audio.paused) {
+        manuallyPaused = false;
+        playMusic();
+      } else {
+        manuallyPaused = true;
+        audio.pause();
+      }
+    }
+
+    function enterMainPage() {
+      document.getElementById("welcomeScreen").classList.add("hidden");
+      document.getElementById("mainScreen").classList.add("active");
+      manuallyPaused = false;
+      playMusic();
+    }
+
+    function backToWelcome() {
+      document.getElementById("mainScreen").classList.remove("active");
+      document.getElementById("welcomeScreen").classList.remove("hidden");
+    }
+
+    window.addEventListener("pointerdown", () => {
+      if (!manuallyPaused && audio.paused && document.getElementById("mainScreen").classList.contains("active")) {
+        playMusic();
+      }
+    }, { passive: true });
+
+    function renderContacts(list) {
+      const box = document.getElementById("contactList");
+      const items = (Array.isArray(list) && list.length > 0) ? list : DEFAULT_CONTACTS;
+      box.innerHTML = items.map(item => {
+        const href = (item.url && item.url.trim()) ? item.url.trim() : "#";
+        const text = (item.label && item.label.trim()) ? item.label.trim() : href;
+        return `
+          <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="contact-card">
+            <span class="contact-label">${escapeHtml(text)}</span>
+            <span class="contact-arrow">➔</span>
+          </a>
+        `;
+      }).join("");
+    }
+
+    function renderPostGroups(groups) {
+      const section = document.getElementById("postsSection");
+      const list = (Array.isArray(groups) && groups.length > 0) ? groups : DEFAULT_POST_GROUPS;
+      currentPostGroups = list;
+
+      const cardsHtml = list.map((grp, gIdx) => {
+        const items = Array.isArray(grp.items) ? grp.items : [];
+        if (items.length === 0) return "";
+
+        const slides = items.map((it, iIdx) => {
+          const cap = it.caption || "";
+          return `
+            <div class="post-thumb-card" onclick="openLightbox(${gIdx}, ${iIdx})">
+              <div class="post-square-frame">
+                <img src="${escapeHtml(it.image)}" alt="${escapeHtml(cap)}">
+              </div>
+              ${cap ? `<div class="post-thumb-caption">${escapeHtml(cap)}</div>` : ""}
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="post-group-card">
+            <div class="post-group-header">
+              <span class="post-group-title">${escapeHtml(grp.title || ("from " + (gIdx + 1)))}</span>
+              <span class="post-swipe-hint">เลื่อนดู • แตะเพื่อดูภาพจริง</span>
+            </div>
+            <div class="post-carousel">${slides}</div>
+          </div>
+        `;
+      }).filter(Boolean).join("");
+
+      section.innerHTML = cardsHtml;
+    }
+
+    function openLightbox(gIdx, iIdx) {
+      const grp = currentPostGroups[gIdx];
+      const item = grp && grp.items && grp.items[iIdx];
+      if (!item || !item.image) return;
+      document.getElementById("lightboxTitle").textContent = item.caption || grp.title || "yayee ♡";
+      document.getElementById("lightboxImg").src = item.image;
+      document.getElementById("lightboxModal").classList.add("active");
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightboxModal").classList.remove("active");
+    }
+
+    function applyConfig(d) {
+      const raw = d || {};
+      if (raw.welcomeImg) document.getElementById("welcomeImg").src = raw.welcomeImg;
+      if (raw.welcomeMessage) document.getElementById("welcomeMessageText").textContent = raw.welcomeMessage;
+      if (raw.goToWebsiteLabel) document.getElementById("goToWebsiteBtn").textContent = raw.goToWebsiteLabel;
+
+      if (raw.bannerImg) document.getElementById("bannerImg").src = raw.bannerImg;
+      if (raw.profileImg) document.getElementById("profileImg").src = raw.profileImg;
+      document.getElementById("profileFrameImg").src = raw.profileFrameImg || DEFAULTS.profileFrameImg;
+      if (raw.nameSideImg) document.getElementById("nameSideImg").src = raw.nameSideImg;
+
+      const shopTitle = (raw.shopName && raw.shopName.trim()) ? raw.shopName.trim() : DEFAULTS.shopName;
+      document.getElementById("shopNameText").textContent = shopTitle;
+      document.getElementById("pageTitle").textContent = shopTitle;
+
+      if (typeof raw.bioText === "string" && raw.bioText.trim()) {
+        document.getElementById("bioText").textContent = raw.bioText;
+      }
+
+      document.getElementById("footerThanksText").textContent =
+        (typeof raw.footerThanks === "string" && raw.footerThanks.trim()) ? raw.footerThanks.trim() : DEFAULTS.footerThanks;
+
+      renderContacts(raw.contacts);
+      renderPostGroups(raw.postGroups);
+
+      const nextMusic = (raw.musicUrl && raw.musicUrl.trim()) ? raw.musicUrl.trim() : DEFAULT_MUSIC;
+      if (audio.getAttribute("src") !== nextMusic) {
+        const wasPlaying = !manuallyPaused && !audio.paused;
+        audio.setAttribute("src", nextMusic);
+        audio.load();
+        if (wasPlaying) playMusic();
+      }
+    }
+
+    applyConfig(DEFAULTS);
+
+    db.collection(DB_COLLECTION).doc("main").onSnapshot(doc => {
+      if (doc.exists) {
+        applyConfig({ ...DEFAULTS, ...doc.data() });
+      }
+    });
+  </script>
+</body>
+</html>
