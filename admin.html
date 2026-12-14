@@ -17,10 +17,9 @@
       --cream-bg: #F6F2ED;
       --milk-card: #DAD1C6;
       --cocoa-deep: #9C8F7F;
+      --cocoa-mid: #857767;
       --cocoa-dark: #5C5248;
       --cocoa-muted: #7D7062;
-      --pink-deep: #cf6d8e;
-      --pink-soft: #ffe6ee;
       --white-card: rgba(255, 255, 255, 0.95);
       --shadow-warm: 0 12px 28px rgba(156, 143, 127, 0.16);
     }
@@ -145,20 +144,24 @@
       pointer-events: none;
     }
 
-    .btn-pink {
+    .btn-cocoa {
       width: 100%;
       padding: 13px 16px;
       border-radius: 22px;
-      border: 2px solid #ffffff;
-      background: linear-gradient(135deg, #f4a4be, var(--pink-deep));
+      border: 2px solid var(--milk-card);
+      background: linear-gradient(135deg, #B5A797, var(--cocoa-deep));
       color: #ffffff;
       font-size: 14.5px;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 7px 18px rgba(207, 109, 142, 0.28);
+      box-shadow: 0 7px 18px rgba(156, 143, 127, 0.28);
     }
 
-    .btn-pink:disabled {
+    .btn-cocoa:hover {
+      background: linear-gradient(135deg, #A79887, var(--cocoa-mid));
+    }
+
+    .btn-cocoa:disabled {
       opacity: 0.65;
       cursor: not-allowed;
     }
@@ -175,9 +178,9 @@
     }
 
     .btn-del {
-      background: var(--pink-soft);
-      border: 1px solid var(--pink-deep);
-      color: var(--pink-deep);
+      background: #EAE3DA;
+      border: 1px solid var(--cocoa-deep);
+      color: var(--cocoa-dark);
       padding: 4px 10px;
       border-radius: 12px;
       font-size: 11.5px;
@@ -231,8 +234,8 @@
       width: 20px;
       height: 20px;
       border-radius: 50%;
-      border: none;
-      background: var(--pink-deep);
+      border: 1px solid var(--milk-card);
+      background: var(--cocoa-deep);
       color: #ffffff;
       font-size: 12px;
       font-weight: 700;
@@ -265,7 +268,7 @@
   <div class="container">
     <!-- หน้าล็อกอิน -->
     <div class="card" id="loginCard">
-      <h2 style="text-align:center; color:var(--pink-deep); margin-bottom:16px;">Admin Login ♡ yayee</h2>
+      <h2 style="text-align:center; color:var(--cocoa-dark); margin-bottom:16px;">Admin Login ♡ yayee</h2>
       <form onsubmit="handleLogin(event)">
         <label class="field-label">อีเมล</label>
         <input type="email" id="loginEmail" class="input-box" placeholder="plengeyio@gmail.com" required>
@@ -273,8 +276,8 @@
         <label class="field-label">รหัสผ่าน</label>
         <input type="password" id="loginPass" class="input-box" placeholder="••••••••" required>
 
-        <button type="submit" class="btn-pink">เข้าสู่ระบบ ✨</button>
-        <p id="loginErr" style="color:var(--pink-deep); font-size:12px; text-align:center; margin-top:10px; display:none;">อีเมลหรือรหัสผ่านไม่ถูกต้องค่ะ</p>
+        <button type="submit" class="btn-cocoa">เข้าสู่ระบบ ✨</button>
+        <p id="loginErr" style="color:var(--cocoa-mid); font-size:12px; text-align:center; margin-top:10px; display:none;">อีเมลหรือรหัสผ่านไม่ถูกต้องค่ะ</p>
       </form>
     </div>
 
@@ -291,7 +294,7 @@
         <label class="field-label">ข้อความต้อนรับ</label>
         <input type="text" id="welcomeMessageInput" class="input-box">
 
-        <label class="field-label">ข้อความปุ่มกรอบชมพู</label>
+        <label class="field-label">ข้อความปุ่ม</label>
         <input type="text" id="goToWebsiteLabelInput" class="input-box">
 
         <div class="upload-row">
@@ -371,7 +374,7 @@
         <input type="text" id="footerThanksInput" class="input-box" style="margin-bottom:0;">
       </div>
 
-      <button type="button" class="btn-pink" id="saveBtn" onclick="saveAll()">บันทึกข้อมูลทั้งหมด ♡</button>
+      <button type="button" class="btn-cocoa" id="saveBtn" onclick="saveAll()">บันทึกข้อมูลทั้งหมด ♡</button>
       <div class="status-note" id="statusNote"></div>
     </div>
   </div>
