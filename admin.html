@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin ♡ yayee</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --cream-bg: #F6F2ED;
+      --milk-card: #DAD1C6;
+      --cocoa-deep: #9C8F7F;
+      --cocoa-dark: #5C5248;
+      --cocoa-muted: #7D7062;
+      --pink-deep: #cf6d8e;
+      --pink-soft: #ffe6ee;
+      --white-card: rgba(255, 255, 255, 0.95);
+      --shadow-warm: 0 12px 28px rgba(156, 143, 127, 0.16);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Quicksand', 'Mitr', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--cocoa-dark);
+      background-color: var(--cream-bg);
+      background-image:
+        radial-gradient(rgba(156, 143, 127, 0.24) 1.4px, transparent 1.4px),
+        linear-gradient(155deg, #F6F2ED 0%, #EFE9E1 55%, #E7DFD5 100%);
+      background-size: 34px 34px, 100% 100%;
+      padding: 20px 14px 80px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 470px;
+    }
+
+    .card {
+      background: var(--white-card);
+      border: 2px solid var(--milk-card);
+      border-radius: 26px;
+      padding: 18px 16px;
+      box-shadow: var(--shadow-warm);
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--cocoa-dark);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--cocoa-muted);
+      margin-bottom: 5px;
+    }
+
+    .input-box, .textarea-box {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 15px;
+      border: 1.5px solid var(--milk-card);
+      background: #ffffff;
+      color: var(--cocoa-dark);
+      font-size: 13.5px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .input-box:focus, .textarea-box:focus {
+      border-color: var(--cocoa-deep);
+    }
+
+    .textarea-box {
+      min-height: 82px;
+      resize: vertical;
+      line-height: 1.65;
+    }
+
+    .upload-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+      padding: 12px;
+      border-radius: 18px;
+      background: var(--cream-bg);
+      border: 1.5px solid var(--milk-card);
+    }
+
+    .preview-thumb {
+      width: 66px;
+      height: 66px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1.5px solid #ffffff;
+      background: #ffffff;
+    }
+
+    .frame-preview-box {
+      position: relative;
+      width: 92px;
+      height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .frame-preview-base {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .frame-preview-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .btn-pink {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 22px;
+      border: 2px solid #ffffff;
+      background: linear-gradient(135deg, #f4a4be, var(--pink-deep));
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 7px 18px rgba(207, 109, 142, 0.28);
+    }
+
+    .btn-pink:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-small {
+      background: var(--cream-bg);
+      border: 1.5px solid var(--cocoa-deep);
+      color: var(--cocoa-dark);
+      padding: 5px 11px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-del {
+      background: var(--pink-soft);
+      border: 1px solid var(--pink-deep);
+      color: var(--pink-deep);
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sub-card {
+      background: var(--cream-bg);
+      border: 1.5px solid var(--milk-card);
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .post-items-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .post-edit-tile {
+      background: #ffffff;
+      border: 1.5px solid var(--milk-card);
+      border-radius: 14px;
+      padding: 6px;
+      position: relative;
+    }
+
+    .post-edit-square {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--cream-bg);
+      margin-bottom: 5px;
+    }
+
+    .post-edit-square img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .tile-del-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: none;
+      background: var(--pink-deep);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tile-cap-input {
+      width: 100%;
+      border: 1px solid var(--milk-card);
+      border-radius: 9px;
+      padding: 4px 6px;
+      font-size: 11px;
+      color: var(--cocoa-dark);
+      outline: none;
+    }
+
+    .status-note {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--cocoa-muted);
+      margin-top: 10px;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- หน้าล็อกอิน -->
+    <div class="card" id="loginCard">
+      <h2 style="text-align:center; color:var(--pink-deep); margin-bottom:16px;">Admin Login ♡ yayee</h2>
+      <form onsubmit="handleLogin(event)">
+        <label class="field-label">อีเมล</label>
+        <input type="email" id="loginEmail" class="input-box" placeholder="plengeyio@gmail.com" required>
+
+        <label class="field-label">รหัสผ่าน</label>
+        <input type="password" id="loginPass" class="input-box" placeholder="••••••••" required>
+
+        <button type="submit" class="btn-pink">เข้าสู่ระบบ ✨</button>
+        <p id="loginErr" style="color:var(--pink-deep); font-size:12px; text-align:center; margin-top:10px; display:none;">อีเมลหรือรหัสผ่านไม่ถูกต้องค่ะ</p>
+      </form>
+    </div>
+
+    <!-- แผงควบคุมหลังบ้าน -->
+    <div id="adminDashboard" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <div style="font-size:18px; font-weight:700; color:var(--cocoa-dark);">Dashboard ♡ yayee</div>
+        <button type="button" class="btn-small" onclick="handleLogout()">ออกระบบ</button>
+      </div>
+
+      <!-- หน้า 1 -->
+      <div class="card">
+        <div class="card-title"><span>1. หน้า go to website</span></div>
+        <label class="field-label">ข้อความต้อนรับ</label>
+        <input type="text" id="welcomeMessageInput" class="input-box">
+
+        <label class="field-label">ข้อความปุ่มกรอบชมพู</label>
+        <input type="text" id="goToWebsiteLabelInput" class="input-box">
+
+        <div class="upload-row">
+          <label class="field-label" style="margin:0;">รูปหน้าแรก (เลือกจากเครื่องหรือวางลิงก์)</label>
+          <input type="file" accept="image/*" onchange="onPickImage(event, 'welcomeImg')">
+          <input type="text" id="welcomeImgInput" class="input-box" style="margin:0;" oninput="onUrlInput('welcomeImg', this.value)">
+          <img id="prev_welcomeImg" class="preview-thumb" src="https://files.catbox.moe/6wc7c0.gif" alt="">
+        </div>
+      </div>
+
+      <!-- หน้าโปรไฟล์ -->
+      <div class="card">
+        <div class="card-title"><span>2. โปรไฟล์ &amp; ไบโอ</span></div>
+        <label class="field-label">ชื่อร้าน</label>
+        <input type="text" id="shopNameInput" class="input-box">
+
+        <label class="field-label">ไบโอ</label>
+        <textarea id="bioTextInput" class="textarea-box"></textarea>
+
+        <div class="upload-row">
+          <label class="field-label" style="margin:0;">แบนเนอร์</label>
+          <input type="file" accept="image/*" onchange="onPickImage(event, 'bannerImg')">
+          <input type="text" id="bannerImgInput" class="input-box" style="margin:0;" oninput="onUrlInput('bannerImg', this.value)">
+          <img id="prev_bannerImg" class="preview-thumb" src="https://files.catbox.moe/lokxpg.gif" alt="">
+        </div>
+
+        <div class="upload-row">
+          <label class="field-label" style="margin:0;">รูปโปรไฟล์</label>
+          <input type="file" accept="image/*" onchange="onPickImage(event, 'profileImg')">
+          <input type="text" id="profileImgInput" class="input-box" style="margin:0;" oninput="onUrlInput('profileImg', this.value)">
+          <img id="prev_profileImg" class="preview-thumb" src="https://files.catbox.moe/wp74ct.jpeg" alt="">
+        </div>
+
+        <div class="upload-row">
+          <label class="field-label" style="margin:0;">กรอบโปรไฟล์ (จัดขนาดพอดีรอบโปรไฟล์)</label>
+          <input type="file" accept="image/*" onchange="onPickImage(event, 'profileFrameImg')">
+          <input type="text" id="profileFrameImgInput" class="input-box" style="margin:0;" oninput="onUrlInput('profileFrameImg', this.value)">
+          <div class="frame-preview-box">
+            <img id="prev_frameBase" class="frame-preview-base" src="https://files.catbox.moe/wp74ct.jpeg" alt="">
+            <img id="prev_profileFrameImg" class="frame-preview-overlay" src="https://files.catbox.moe/b2xa8f.png" alt="">
+          </div>
+        </div>
+
+        <div class="upload-row">
+          <label class="field-label" style="margin:0;">รูป PNG/GIF ลอยข้างๆ ชื่อร้าน</label>
+          <input type="file" accept="image/*" onchange="onPickImage(event, 'nameSideImg')">
+          <input type="text" id="nameSideImgInput" class="input-box" style="margin:0;" oninput="onUrlInput('nameSideImg', this.value)">
+          <img id="prev_nameSideImg" class="preview-thumb" src="https://files.catbox.moe/w4j0wy.gif" alt="">
+        </div>
+      </div>
+
+      <!-- คอนแทค (เพิ่มกี่ลิงก์ก็ได้) -->
+      <div class="card">
+        <div class="card-title">
+          <span>3. คอนแทคลิงก์ (เพิ่มได้ไม่จำกัด)</span>
+          <button type="button" class="btn-small" onclick="addContactRow()">+ เพิ่มลิงก์</button>
+        </div>
+        <div id="contactsEditor"></div>
+      </div>
+
+      <!-- ระบบโพสต์ภาพแบบเลื่อนไปมา -->
+      <div class="card">
+        <div class="card-title">
+          <span>4. โพสต์ภาพเลื่อนดู (แตะดูภาพจริง)</span>
+          <button type="button" class="btn-small" onclick="addPostGroup()">+ เพิ่มหมวดโพสต์</button>
+        </div>
+        <div id="postGroupsEditor"></div>
+      </div>
+
+      <!-- เพลงและข้อความปิดท้าย -->
+      <div class="card">
+        <div class="card-title"><span>5. เพลง &amp; ข้อความล่างสุด</span></div>
+        <label class="field-label">ลิงก์เพลง (.mp3)</label>
+        <input type="url" id="musicUrlInput" class="input-box">
+
+        <label class="field-label">ข้อความข้างล่างสุด</label>
+        <input type="text" id="footerThanksInput" class="input-box" style="margin-bottom:0;">
+      </div>
+
+      <button type="button" class="btn-pink" id="saveBtn" onclick="saveAll()">บันทึกข้อมูลทั้งหมด ♡</button>
+      <div class="status-note" id="statusNote"></div>
+    </div>
+  </div>
+
+  <script>
+    const AUTH_EMAIL = "plengeyio@gmail.com";
+    const AUTH_PASS = "yayee2wee";
+    const DB_COLLECTION = "yayee_config_v1";
+    const DEFAULT_MUSIC = "https://file.garden/asG8Gt-rqWIpi3II/playing%20dangerous.mp3";
+    const MAX_SINGLE_BYTES = 180000;
+    const MAX_DOC_BYTES = 900000;
+
+    const DEFAULT_CONTACTS = [
+      { label: "line me : https://lin.ee/r9cCPkN", url: "https://lin.ee/r9cCPkN" },
+      { label: "𓈒 credit ♡ https://yayee-ivory.vercel.app", url: "https://yayee-ivory.vercel.app" }
+    ];
+
+    const DEFAULT_POST_GROUPS = [
+      { title: "from 1", items: [] },
+      { title: "from 2", items: [] }
+    ];
+
+    const DEFAULTS = {
+      welcomeImg: "https://files.catbox.moe/6wc7c0.gif",
+      welcomeMessage: "welcome to my store 𐄙֯꒰ ྀི̂݁. ̫༷.ᐢ݂̂֯꒱:֯ㅤ♡̶༷𐄙",
+      goToWebsiteLabel: "come on babe let’s go ><",
+      bannerImg: "https://files.catbox.moe/lokxpg.gif",
+      profileImg: "https://files.catbox.moe/wp74ct.jpeg",
+      profileFrameImg: "https://files.catbox.moe/b2xa8f.png",
+      nameSideImg: "https://files.catbox.moe/w4j0wy.gif",
+      shopName: "yayee ♡",
+      bioText: "welcome to my shop na ka\nไม่อนุญาตให้แคปภาพไปเข้ากับคนอื่นนะคะ\nปกติจะตอบเลยทันทีถ้า 5 นาทีแล้วยังไม่ตอบสามารถทักซ้ำได้เลยนะคะ :3",
+      contacts: DEFAULT_CONTACTS,
+      postGroups: DEFAULT_POST_GROUPS,
+      footerThanks: "thank you ♡",
+      musicUrl: DEFAULT_MUSIC
+    };
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCpAGDSy1NRgmLV_g7qJrCpwOhU9MrfQyY",
+      authDomain: "benefitie.firebaseapp.com",
+      projectId: "benefitie",
+      storageBucket: "benefitie.firebasestorage.app",
+      messagingSenderId: "270365672215",
+      appId: "1:270365672215:web:230d1491091e26ce83ed52"
+    };
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const IMAGE_KEYS = ["welcomeImg", "bannerImg", "profileImg", "profileFrameImg", "nameSideImg"];
+    let contactsData = [];
+    let postGroupsData = [];
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function setNote(msg) {
+      const el = document.getElementById("statusNote");
+      if (el) el.textContent = msg || "";
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      if (sessionStorage.getItem("yayee_auth") === "true") {
+        openDashboard();
+      }
+    });
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const em = document.getElementById("loginEmail").value.trim();
+      const pw = document.getElementById("loginPass").value.trim();
+      if (em.toLowerCase() === AUTH_EMAIL.toLowerCase() && pw === AUTH_PASS) {
+        sessionStorage.setItem("yayee_auth", "true");
+        openDashboard();
+      } else {
+        document.getElementById("loginErr").style.display = "block";
+      }
+    }
+
+    function handleLogout() {
+      sessionStorage.removeItem("yayee_auth");
+      location.reload();
+    }
+
+    async function openDashboard() {
+      document.getElementById("loginCard").classList.add("hidden");
+      document.getElementById("adminDashboard").classList.remove("hidden");
+      setNote("กำลังโหลดข้อมูล...");
+
+      let data = { ...DEFAULTS };
+      try {
+        const snap = await db.collection(DB_COLLECTION).doc("main").get();
+        if (snap.exists) data = { ...data, ...snap.data() };
+      } catch (err) {
+        console.error(err);
+      }
+
+      fillForm(data);
+      setNote("พร้อมแก้ไขข้อมูล");
+    }
+
+    function fillForm(d) {
+      document.getElementById("welcomeMessageInput").value = d.welcomeMessage || DEFAULTS.welcomeMessage;
+      document.getElementById("goToWebsiteLabelInput").value = d.goToWebsiteLabel || DEFAULTS.goToWebsiteLabel;
+      document.getElementById("shopNameInput").value = d.shopName || DEFAULTS.shopName;
+      document.getElementById("bioTextInput").value = d.bioText || DEFAULTS.bioText;
+      document.getElementById("musicUrlInput").value = d.musicUrl || DEFAULT_MUSIC;
+      document.getElementById("footerThanksInput").value = d.footerThanks || DEFAULTS.footerThanks;
+
+      IMAGE_KEYS.forEach(k => {
+        const val = d[k] || DEFAULTS[k];
+        document.getElementById(k + "Input").value = val;
+        document.getElementById("prev_" + k).src = val;
+      });
+      document.getElementById("prev_frameBase").src = d.profileImg || DEFAULTS.profileImg;
+
+      contactsData = (Array.isArray(d.contacts) && d.contacts.length > 0)
+        ? d.contacts.map(c => ({ label: c.label || "", url: c.url || "" }))
+        : DEFAULT_CONTACTS.map(c => ({ ...c }));
+
+      postGroupsData = (Array.isArray(d.postGroups) && d.postGroups.length > 0)
+        ? d.postGroups.map((g, idx) => ({
+            title: g.title || ("from " + (idx + 1)),
+            items: Array.isArray(g.items) ? g.items.map(it => ({ image: it.image || "", caption: it.caption || "" })) : []
+          }))
+        : DEFAULT_POST_GROUPS.map(g => ({ ...g, items: [] }));
+
+      renderContactsEditor();
+      renderPostGroupsEditor();
+    }
+
+    function onUrlInput(key, val) {
+      const clean = (val || "").trim() || DEFAULTS[key];
+      document.getElementById("prev_" + key).src = clean;
+      if (key === "profileImg") {
+        document.getElementById("prev_frameBase").src = clean;
+      }
+    }
+
+    function readRawDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = ev => resolve(ev.target.result);
+        fr.onerror = () => reject(new Error("อ่านไฟล์ไม่สำเร็จ"));
+        fr.readAsDataURL(file);
+      });
+    }
+
+    async function fitImageSafe(file, maxSide = 600, maxBytes = MAX_SINGLE_BYTES) {
+      const raw = await readRawDataUrl(file);
+      if (new Blob([raw]).size <= maxBytes) return raw;
+
+      const keepAlpha = file.type === "image/png" || file.type === "image/webp" || file.type === "image/gif";
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.naturalWidth || maxSide;
+          let h = img.naturalHeight || maxSide;
+          if (Math.max(w, h) > maxSide) {
+            if (w >= h) {
+              h = Math.max(1, Math.round((h * maxSide) / w));
+              w = maxSide;
+            } else {
+              w = Math.max(1, Math.round((w * maxSide) / h));
+              h = maxSide;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d");
+          let out = raw;
+          let q = 0.72;
+
+          for (let i = 0; i < 10; i++) {
+            canvas.width = w;
+            canvas.height = h;
+            ctx.clearRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            out = keepAlpha ? canvas.toDataURL("image/png") : canvas.toDataURL("image/jpeg", q);
+            if (new Blob([out]).size <= maxBytes) break;
+            if (!keepAlpha && q > 0.35) {
+              q -= 0.1;
+            } else {
+              w = Math.max(140, Math.round(w * 0.75));
+              h = Math.max(140, Math.round(h * 0.75));
+              q = 0.65;
+            }
+          }
+          resolve(out);
+        };
+        img.onerror = () => resolve(raw);
+        img.src = raw;
+      });
+    }
+
+    async function onPickImage(e, key) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const side = (key === "profileFrameImg" || key === "nameSideImg") ? 320 : 560;
+      const bytes = (key === "profileFrameImg" || key === "nameSideImg") ? 110000 : 170000;
+      const result = await fitImageSafe(file, side, bytes);
+      document.getElementById(key + "Input").value = result;
+      document.getElementById("prev_" + key).src = result;
+      if (key === "profileImg") {
+        document.getElementById("prev_frameBase").src = result;
+      }
+      e.target.value = "";
+    }
+
+    function renderContactsEditor() {
+      const box = document.getElementById("contactsEditor");
+      if (!contactsData.length) {
+        box.innerHTML = `<div style="font-size:12px; color:var(--cocoa-muted);">ยังไม่มีลิงก์คอนแทค กด "+ เพิ่มลิงก์" ด้านบนได้เลยค่ะ</div>`;
+        return;
+      }
+      box.innerHTML = contactsData.map((c, idx) => `
+        <div class="sub-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-size:12.5px; font-weight:700;">ลิงก์ที่ ${idx + 1}</span>
+            <button type="button" class="btn-del" onclick="removeContactRow(${idx})">ลบ</button>
+          </div>
+          <input type="text" class="input-box" placeholder="ข้อความที่แสดง เช่น line me : ..." value="${escapeHtml(c.label)}" oninput="contactsData[${idx}].label = this.value">
+          <input type="url" class="input-box" style="margin-bottom:0;" placeholder="https://..." value="${escapeHtml(c.url)}" oninput="contactsData[${idx}].url = this.value">
+        </div>
+      `).join("");
+    }
+
+    function addContactRow() {
+      contactsData.push({ label: "", url: "" });
+      renderContactsEditor();
+    }
+
+    function removeContactRow(idx) {
+      contactsData.splice(idx, 1);
+      renderContactsEditor();
+    }
+
+    function renderPostGroupsEditor() {
+      const box = document.getElementById("postGroupsEditor");
+      box.innerHTML = postGroupsData.map((grp, gIdx) => {
+        const tiles = (grp.items || []).map((it, iIdx) => `
+          <div class="post-edit-tile">
+            <button type="button" class="tile-del-btn" onclick="removePostItem(${gIdx}, ${iIdx})">×</button>
+            <div class="post-edit-square">
+              <img src="${escapeHtml(it.image)}" alt="">
+            </div>
+            <input type="text" class="tile-cap-input" placeholder="ชื่อ/ราคา" value="${escapeHtml(it.caption || "")}" oninput="postGroupsData[${gIdx}].items[${iIdx}].caption = this.value">
+          </div>
+        `).join("");
+
+        return `
+          <div class="sub-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+              <input type="text" class="input-box" style="margin-bottom:0; flex:1;" value="${escapeHtml(grp.title)}" oninput="postGroupsData[${gIdx}].title = this.value">
+              <button type="button" class="btn-del" onclick="removePostGroup(${gIdx})">ลบหมวด</button>
+            </div>
+            <label class="btn-small" style="display:inline-block; cursor:pointer;">
+              + เพิ่มรูปโพสต์ (เลือกได้หลายรูป)
+              <input type="file" accept="image/*" multiple style="display:none;" onchange="onPickPostImages(this, ${gIdx})">
+            </label>
+            <div class="post-items-grid">${tiles}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addPostGroup() {
+      const nextNum = postGroupsData.length + 1;
+      postGroupsData.push({ title: "from " + nextNum, items: [] });
+      renderPostGroupsEditor();
+    }
+
+    function removePostGroup(gIdx) {
+      postGroupsData.splice(gIdx, 1);
+      renderPostGroupsEditor();
+    }
+
+    async function onPickPostImages(input, gIdx) {
+      const files = input.files;
+      if (!files || !files.length) return;
+      setNote("กำลังเตรียมรูปโพสต์...");
+      for (let i = 0; i < files.length; i++) {
+        const imgUrl = await fitImageSafe(files[i], 640, 160000);
+        postGroupsData[gIdx].items.push({ image: imgUrl, caption: "" });
+      }
+      renderPostGroupsEditor();
+      setNote("เพิ่มรูปโพสต์แล้ว กด 'บันทึกข้อมูลทั้งหมด'");
+      input.value = "";
+    }
+
+    function removePostItem(gIdx, iIdx) {
+      postGroupsData[gIdx].items.splice(iIdx, 1);
+      renderPostGroupsEditor();
+    }
+
+    async function saveAll() {
+      const btn = document.getElementById("saveBtn");
+      btn.disabled = true;
+      btn.textContent = "กำลังบันทึก... ⏳";
+      setNote("กำลังบันทึกข้อมูล...");
+
+      const payload = {
+        welcomeImg: document.getElementById("welcomeImgInput").value.trim() || DEFAULTS.welcomeImg,
+        welcomeMessage: document.getElementById("welcomeMessageInput").value.trim() || DEFAULTS.welcomeMessage,
+        goToWebsiteLabel: document.getElementById("goToWebsiteLabelInput").value.trim() || DEFAULTS.goToWebsiteLabel,
+        bannerImg: document.getElementById("bannerImgInput").value.trim() || DEFAULTS.bannerImg,
+        profileImg: document.getElementById("profileImgInput").value.trim() || DEFAULTS.profileImg,
+        profileFrameImg: document.getElementById("profileFrameImgInput").value.trim() || DEFAULTS.profileFrameImg,
+        nameSideImg: document.getElementById("nameSideImgInput").value.trim() || DEFAULTS.nameSideImg,
+        shopName: document.getElementById("shopNameInput").value.trim() || DEFAULTS.shopName,
+        bioText: document.getElementById("bioTextInput").value,
+        contacts: contactsData.filter(c => (c.label && c.label.trim()) || (c.url && c.url.trim())),
+        postGroups: postGroupsData.map((g, idx) => ({
+          title: (g.title && g.title.trim()) || ("from " + (idx + 1)),
+          items: (g.items || []).filter(it => it && it.image)
+        })),
+        footerThanks: document.getElementById("footerThanksInput").value.trim() || DEFAULTS.footerThanks,
+        musicUrl: document.getElementById("musicUrlInput").value.trim() || DEFAULT_MUSIC
+      };
+
+      try {
+        const bytes = new Blob([JSON.stringify(payload)]).size;
+        if (bytes > MAX_DOC_BYTES) {
+          throw new Error("ขนาดข้อมูลรวมกันใหญ่เกิน 1MB ของฐานข้อมูล กรุณาลดจำนวนรูปหรือใช้ลิงก์รูป URL สำหรับบางรูปค่ะ");
+        }
+        await db.collection(DB_COLLECTION).doc("main").set(payload, { merge: true });
+        setNote("บันทึกข้อมูลสำเร็จแล้วค่ะ หน้าเว็บอัปเดตทันที");
+        alert("บันทึกข้อมูลสำเร็จแล้วค่ะ! ♡");
+      } catch (err) {
+        console.error(err);
+        const msg = (err && err.message) ? err.message : "กรุณาลองใหม่อีกครั้งค่ะ";
+        setNote("บันทึกไม่สำเร็จ: " + msg);
+        alert("บันทึกไม่สำเร็จ: " + msg);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "บันทึกข้อมูลทั้งหมด ♡";
+      }
+    }
+  </script>
+</body>
+</html>
