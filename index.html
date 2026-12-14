@@ -17,12 +17,10 @@
       --cream-bg: #F6F2ED;
       --milk-card: #DAD1C6;
       --cocoa-deep: #9C8F7F;
+      --cocoa-mid: #857767;
       --cocoa-dark: #5C5248;
       --cocoa-muted: #7D7062;
-      --pink-accent: #e58aa8;
-      --pink-deep: #cf6d8e;
-      --pink-soft: #ffe6ee;
-      --white-card: rgba(255, 255, 255, 0.92);
+      --white-card: rgba(255, 255, 255, 0.94);
       --shadow-warm: 0 12px 28px rgba(156, 143, 127, 0.18);
     }
 
@@ -46,25 +44,6 @@
       background-position: 0 0, 17px 26px, 0 0;
       overflow-x: hidden;
       position: relative;
-    }
-
-    .floating-bg-img {
-      position: fixed;
-      width: 54px;
-      height: 54px;
-      object-fit: contain;
-      pointer-events: none;
-      z-index: 1;
-      opacity: 0.88;
-      filter: drop-shadow(0 6px 14px rgba(156, 143, 127, 0.2));
-      animation: bgFloatDrift 12s ease-in-out infinite alternate;
-    }
-
-    @keyframes bgFloatDrift {
-      0% { transform: translate(0px, 0px) rotate(-5deg) scale(0.96); }
-      40% { transform: translate(20px, -20px) rotate(5deg) scale(1.03); }
-      75% { transform: translate(-16px, -30px) rotate(-4deg) scale(1); }
-      100% { transform: translate(12px, 12px) rotate(4deg) scale(0.98); }
     }
 
     /* 1. หน้าแรก go to website */
@@ -123,21 +102,25 @@
       word-break: break-word;
     }
 
-    .pink-pill-btn {
+    .cocoa-pill-btn {
       width: 100%;
       padding: 13px 18px;
       border-radius: 24px;
-      border: 2px solid #ffffff;
-      background: linear-gradient(135deg, #f4a4be, var(--pink-deep));
+      border: 2px solid var(--milk-card);
+      background: linear-gradient(135deg, #B5A797, var(--cocoa-deep));
       color: #ffffff;
       font-size: 14.5px;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(207, 109, 142, 0.3);
-      transition: transform 0.16s ease;
+      box-shadow: 0 8px 20px rgba(156, 143, 127, 0.28);
+      transition: transform 0.16s ease, background 0.16s ease;
     }
 
-    .pink-pill-btn:active {
+    .cocoa-pill-btn:hover {
+      background: linear-gradient(135deg, #A79887, var(--cocoa-mid));
+    }
+
+    .cocoa-pill-btn:active {
       transform: scale(0.97);
     }
 
@@ -181,9 +164,9 @@
     }
 
     .top-chip-btn.playing {
-      border-color: var(--pink-deep);
-      color: var(--pink-deep);
-      background: var(--pink-soft);
+      border-color: var(--cocoa-deep);
+      color: #ffffff;
+      background: var(--cocoa-deep);
     }
 
     /* การ์ดโปรไฟล์ */
@@ -323,7 +306,7 @@
     }
 
     .contact-arrow {
-      color: var(--pink-deep);
+      color: var(--cocoa-deep);
       font-size: 15px;
       flex-shrink: 0;
     }
@@ -395,7 +378,7 @@
     }
 
     .post-thumb-card:hover {
-      border-color: var(--pink-accent);
+      border-color: var(--cocoa-deep);
       transform: translateY(-2px);
     }
 
@@ -440,7 +423,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(65, 55, 46, 0.88);
+      background: rgba(92, 82, 72, 0.85);
       backdrop-filter: blur(8px);
       z-index: 9999;
       align-items: center;
@@ -489,8 +472,8 @@
       width: 32px;
       height: 32px;
       border-radius: 50%;
-      border: none;
-      background: var(--pink-deep);
+      border: 1.5px solid var(--milk-card);
+      background: var(--cocoa-deep);
       color: #ffffff;
       font-size: 15px;
       font-weight: 700;
@@ -514,16 +497,12 @@
 
   <audio id="bgMusic" loop preload="auto" playsinline src="https://file.garden/asG8Gt-rqWIpi3II/playing%20dangerous.mp3"></audio>
 
-  <img src="https://files.catbox.moe/w4j0wy.gif" alt="" class="floating-bg-img" style="top: 10%; left: 5%; animation-duration: 11.5s;">
-  <img src="https://files.catbox.moe/w4j0wy.gif" alt="" class="floating-bg-img" style="top: 44%; right: 5%; width: 48px; height: 48px; animation-duration: 13s; animation-delay: -4s;">
-  <img src="https://files.catbox.moe/w4j0wy.gif" alt="" class="floating-bg-img" style="bottom: 14%; left: 7%; width: 46px; height: 46px; animation-duration: 10.5s; animation-delay: -6s;">
-
   <!-- หน้า 1: go to website -->
   <section class="welcome-screen" id="welcomeScreen">
     <div class="welcome-card">
       <img id="welcomeImg" src="https://files.catbox.moe/6wc7c0.gif" alt="yayee" class="welcome-hero-img">
       <div class="welcome-message" id="welcomeMessageText">welcome to my store 𐄙֯꒰ ྀི̂݁. ̫༷.ᐢ݂̂֯꒱:֯ㅤ♡̶༷𐄙</div>
-      <button type="button" class="pink-pill-btn" id="goToWebsiteBtn" onclick="enterMainPage()">come on babe let’s go &gt;&lt;</button>
+      <button type="button" class="cocoa-pill-btn" id="goToWebsiteBtn" onclick="enterMainPage()">come on babe let’s go &gt;&lt;</button>
     </div>
   </section>
 
