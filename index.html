@@ -46,7 +46,6 @@
       position: relative;
     }
 
-    /* 1. หน้าแรก go to website */
     .welcome-screen {
       min-height: 100vh;
       display: flex;
@@ -124,7 +123,6 @@
       transform: scale(0.97);
     }
 
-    /* หน้าต่อมา */
     .main-screen {
       display: none;
       width: 100%;
@@ -169,7 +167,6 @@
       background: var(--cocoa-deep);
     }
 
-    /* การ์ดโปรไฟล์ */
     .profile-card {
       background: var(--white-card);
       border: 2px solid var(--milk-card);
@@ -268,7 +265,6 @@
       text-align: center;
     }
 
-    /* คอนแทคและลิงก์ */
     .contact-stack {
       display: flex;
       flex-direction: column;
@@ -311,7 +307,6 @@
       flex-shrink: 0;
     }
 
-    /* ระบบโพสต์ภาพแบบเลื่อนไปมา */
     .posts-section {
       display: flex;
       flex-direction: column;
@@ -408,7 +403,6 @@
       text-overflow: ellipsis;
     }
 
-    /* ข้อความขอบคุณล่างสุด */
     .footer-thanks {
       text-align: center;
       padding: 10px 0 8px;
@@ -418,7 +412,6 @@
       letter-spacing: 0.4px;
     }
 
-    /* Modal ดูรูปขนาดจริง */
     .lightbox-modal {
       display: none;
       position: fixed;
@@ -497,16 +490,14 @@
 
   <audio id="bgMusic" loop preload="auto" playsinline src="https://file.garden/asG8Gt-rqWIpi3II/playing%20dangerous.mp3"></audio>
 
-  <!-- หน้า 1: go to website -->
   <section class="welcome-screen" id="welcomeScreen">
     <div class="welcome-card">
       <img id="welcomeImg" src="https://files.catbox.moe/6wc7c0.gif" alt="yayee" class="welcome-hero-img">
-      <div class="welcome-message" id="welcomeMessageText">welcome to my store 𐄙֯꒰ ྀི̂݁. ̫༷.ᐢ݂̂֯꒱:֯ㅤ♡̶༷𐄙</div>
+      <div class="welcome-message" id="welcomeMessageText">welcome to my store 𐄙֯꒰ ྀི̂݁. ̫༷.ᐢ݂̂֯꒱:֯ㅤ♡̶༷𐄙</div>
       <button type="button" class="cocoa-pill-btn" id="goToWebsiteBtn" onclick="enterMainPage()">come on babe let’s go &gt;&lt;</button>
     </div>
   </section>
 
-  <!-- หน้าต่อมา -->
   <main class="main-screen" id="mainScreen">
     <div class="top-bar">
       <button type="button" class="top-chip-btn" onclick="backToWelcome()">← หน้าแรก</button>
@@ -535,17 +526,11 @@
 ปกติจะตอบเลยทันทีถ้า 5 นาทีแล้วยังไม่ตอบสามารถทักซ้ำได้เลยนะคะ :3</div>
     </div>
 
-    <!-- คอนแทค -->
     <div class="contact-stack" id="contactList"></div>
-
-    <!-- โพสต์ภาพแบบเลื่อนไปมาได้ -->
     <div class="posts-section" id="postsSection"></div>
-
-    <!-- ข้อความขอบคุณข้างล่างสุด -->
     <div class="footer-thanks" id="footerThanksText">thank you ♡</div>
   </main>
 
-  <!-- Modal ดูรูปขนาดจริง -->
   <div class="lightbox-modal" id="lightboxModal" onclick="closeLightbox(event)">
     <div class="lightbox-box" onclick="event.stopPropagation()">
       <div class="lightbox-top">
@@ -558,6 +543,7 @@
 
   <script>
     const DB_COLLECTION = "yayee_config_v1";
+    const POST_GROUPS_COLLECTION = "yayee_post_groups";
     const DEFAULT_MUSIC = "https://file.garden/asG8Gt-rqWIpi3II/playing%20dangerous.mp3";
 
     const DEFAULT_CONTACTS = [
@@ -572,7 +558,7 @@
 
     const DEFAULTS = {
       welcomeImg: "https://files.catbox.moe/6wc7c0.gif",
-      welcomeMessage: "welcome to my store 𐄙֯꒰ ྀི̂݁. ̫༷.ᐢ݂̂֯꒱:֯ㅤ♡̶༷𐄙",
+      welcomeMessage: "welcome to my store 𐄙֯꒰ ྀི̂݁. ̫༷.ᐢ݂̂֯꒱:֯ㅤ♡̶༷𐄙",
       goToWebsiteLabel: "come on babe let’s go ><",
       bannerImg: "https://files.catbox.moe/lokxpg.gif",
       profileImg: "https://files.catbox.moe/wp74ct.jpeg",
@@ -601,6 +587,9 @@
     const audio = document.getElementById("bgMusic");
     const musicBtn = document.getElementById("musicBtn");
     let manuallyPaused = false;
+    let mainDocPostGroups = [];
+    let splitPostGroups = [];
+    let hasSplitPostGroups = false;
     let currentPostGroups = DEFAULT_POST_GROUPS.map(g => ({ ...g, items: [] }));
 
     function escapeHtml(str) {
@@ -710,6 +699,14 @@
       section.innerHTML = cardsHtml;
     }
 
+    function syncActivePostGroups() {
+      if (hasSplitPostGroups) {
+        renderPostGroups(splitPostGroups);
+      } else {
+        renderPostGroups(mainDocPostGroups);
+      }
+    }
+
     function openLightbox(gIdx, iIdx) {
       const grp = currentPostGroups[gIdx];
       const item = grp && grp.items && grp.items[iIdx];
@@ -746,7 +743,8 @@
         (typeof raw.footerThanks === "string" && raw.footerThanks.trim()) ? raw.footerThanks.trim() : DEFAULTS.footerThanks;
 
       renderContacts(raw.contacts);
-      renderPostGroups(raw.postGroups);
+      mainDocPostGroups = Array.isArray(raw.postGroups) ? raw.postGroups : DEFAULT_POST_GROUPS;
+      syncActivePostGroups();
 
       const nextMusic = (raw.musicUrl && raw.musicUrl.trim()) ? raw.musicUrl.trim() : DEFAULT_MUSIC;
       if (audio.getAttribute("src") !== nextMusic) {
@@ -763,6 +761,23 @@
       if (doc.exists) {
         applyConfig({ ...DEFAULTS, ...doc.data() });
       }
+    });
+
+    db.collection(POST_GROUPS_COLLECTION).onSnapshot(snap => {
+      if (!snap.empty) {
+        const rows = [];
+        snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+        rows.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+        splitPostGroups = rows.map((r, idx) => ({
+          title: r.title || ("from " + (idx + 1)),
+          items: Array.isArray(r.items) ? r.items : []
+        }));
+        hasSplitPostGroups = true;
+      } else {
+        splitPostGroups = [];
+        hasSplitPostGroups = false;
+      }
+      syncActivePostGroups();
     });
   </script>
 </body>
