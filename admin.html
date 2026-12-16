@@ -196,6 +196,12 @@
       margin-bottom: 10px;
     }
 
+    .group-meta-line {
+      font-size: 11px;
+      color: var(--cocoa-muted);
+      margin-bottom: 8px;
+    }
+
     .post-items-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -266,12 +272,11 @@
 </head>
 <body>
   <div class="container">
-    <!-- หน้าล็อกอิน -->
     <div class="card" id="loginCard">
       <h2 style="text-align:center; color:var(--cocoa-dark); margin-bottom:16px;">Admin Login ♡ yayee</h2>
       <form onsubmit="handleLogin(event)">
         <label class="field-label">อีเมล</label>
-        <input type="email" id="loginEmail" class="input-box" placeholder="plengeyio@gmail.com" required>
+        <input type="email" id="loginEmail" class="input-box" placeholder="กรอกอีเมลผู้ดูแล" required>
 
         <label class="field-label">รหัสผ่าน</label>
         <input type="password" id="loginPass" class="input-box" placeholder="••••••••" required>
@@ -281,14 +286,12 @@
       </form>
     </div>
 
-    <!-- แผงควบคุมหลังบ้าน -->
     <div id="adminDashboard" class="hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
         <div style="font-size:18px; font-weight:700; color:var(--cocoa-dark);">Dashboard ♡ yayee</div>
         <button type="button" class="btn-small" onclick="handleLogout()">ออกระบบ</button>
       </div>
 
-      <!-- หน้า 1 -->
       <div class="card">
         <div class="card-title"><span>1. หน้า go to website</span></div>
         <label class="field-label">ข้อความต้อนรับ</label>
@@ -305,7 +308,6 @@
         </div>
       </div>
 
-      <!-- หน้าโปรไฟล์ -->
       <div class="card">
         <div class="card-title"><span>2. โปรไฟล์ &amp; ไบโอ</span></div>
         <label class="field-label">ชื่อร้าน</label>
@@ -346,7 +348,6 @@
         </div>
       </div>
 
-      <!-- คอนแทค (เพิ่มกี่ลิงก์ก็ได้) -->
       <div class="card">
         <div class="card-title">
           <span>3. คอนแทคลิงก์ (เพิ่มได้ไม่จำกัด)</span>
@@ -355,16 +356,14 @@
         <div id="contactsEditor"></div>
       </div>
 
-      <!-- ระบบโพสต์ภาพแบบเลื่อนไปมา -->
       <div class="card">
         <div class="card-title">
-          <span>4. โพสต์ภาพเลื่อนดู (แตะดูภาพจริง)</span>
+          <span>4. โพสต์ภาพเลื่อนดู (แยกเก็บรายหมวด)</span>
           <button type="button" class="btn-small" onclick="addPostGroup()">+ เพิ่มหมวดโพสต์</button>
         </div>
         <div id="postGroupsEditor"></div>
       </div>
 
-      <!-- เพลงและข้อความปิดท้าย -->
       <div class="card">
         <div class="card-title"><span>5. เพลง &amp; ข้อความล่างสุด</span></div>
         <label class="field-label">ลิงก์เพลง (.mp3)</label>
@@ -383,9 +382,10 @@
     const AUTH_EMAIL = "plengeyio@gmail.com";
     const AUTH_PASS = "yayee2wee";
     const DB_COLLECTION = "yayee_config_v1";
+    const POST_GROUPS_COLLECTION = "yayee_post_groups";
     const DEFAULT_MUSIC = "https://file.garden/asG8Gt-rqWIpi3II/playing%20dangerous.mp3";
-    const MAX_SINGLE_BYTES = 180000;
-    const MAX_DOC_BYTES = 900000;
+    const MAX_SINGLE_BYTES = 115000;
+    const MAX_DOC_BYTES = 850000;
 
     const DEFAULT_CONTACTS = [
       { label: "line me : https://lin.ee/r9cCPkN", url: "https://lin.ee/r9cCPkN" },
@@ -399,7 +399,7 @@
 
     const DEFAULTS = {
       welcomeImg: "https://files.catbox.moe/6wc7c0.gif",
-      welcomeMessage: "welcome to my store 𐄙֯꒰ ྀི̂݁. ̫༷.ᐢ݂̂֯꒱:֯ㅤ♡̶༷𐄙",
+      welcomeMessage: "welcome to my store 𐄙֯꒰ ྀི̂݁. ̫༷.ᐢ݂̂֯꒱:֯ㅤ♡̶༷𐄙",
       goToWebsiteLabel: "come on babe let’s go ><",
       bannerImg: "https://files.catbox.moe/lokxpg.gif",
       profileImg: "https://files.catbox.moe/wp74ct.jpeg",
@@ -442,6 +442,17 @@
       if (el) el.textContent = msg || "";
     }
 
+    function formatKb(bytes) {
+      return (bytes / 1024).toFixed(1) + " KB";
+    }
+
+    function getGroupByteSize(grp) {
+      return new Blob([JSON.stringify({
+        title: grp.title || "",
+        items: grp.items || []
+      })]).size;
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
       if (sessionStorage.getItem("yayee_auth") === "true") {
         openDashboard();
@@ -474,12 +485,23 @@
       try {
         const snap = await db.collection(DB_COLLECTION).doc("main").get();
         if (snap.exists) data = { ...data, ...snap.data() };
+
+        const groupsSnap = await db.collection(POST_GROUPS_COLLECTION).get();
+        if (!groupsSnap.empty) {
+          const rows = [];
+          groupsSnap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+          rows.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+          data.postGroups = rows.map((r, idx) => ({
+            title: r.title || ("from " + (idx + 1)),
+            items: Array.isArray(r.items) ? r.items : []
+          }));
+        }
       } catch (err) {
         console.error(err);
       }
 
       fillForm(data);
-      setNote("พร้อมแก้ไขข้อมูล");
+      setNote("พร้อมแก้ไขข้อมูล (หมวดโพสต์แยกเก็บรายหมวดแล้ว)");
     }
 
     function fillForm(d) {
@@ -529,7 +551,7 @@
       });
     }
 
-    async function fitImageSafe(file, maxSide = 600, maxBytes = MAX_SINGLE_BYTES) {
+    async function fitImageSafe(file, maxSide = 480, maxBytes = MAX_SINGLE_BYTES) {
       const raw = await readRawDataUrl(file);
       if (new Blob([raw]).size <= maxBytes) return raw;
 
@@ -551,21 +573,21 @@
           const canvas = document.createElement("canvas");
           const ctx = canvas.getContext("2d");
           let out = raw;
-          let q = 0.72;
+          let q = 0.65;
 
-          for (let i = 0; i < 10; i++) {
+          for (let i = 0; i < 12; i++) {
             canvas.width = w;
             canvas.height = h;
             ctx.clearRect(0, 0, w, h);
             ctx.drawImage(img, 0, 0, w, h);
             out = keepAlpha ? canvas.toDataURL("image/png") : canvas.toDataURL("image/jpeg", q);
             if (new Blob([out]).size <= maxBytes) break;
-            if (!keepAlpha && q > 0.35) {
+            if (!keepAlpha && q > 0.3) {
               q -= 0.1;
             } else {
-              w = Math.max(140, Math.round(w * 0.75));
-              h = Math.max(140, Math.round(h * 0.75));
-              q = 0.65;
+              w = Math.max(120, Math.round(w * 0.72));
+              h = Math.max(120, Math.round(h * 0.72));
+              q = 0.58;
             }
           }
           resolve(out);
@@ -578,8 +600,8 @@
     async function onPickImage(e, key) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      const side = (key === "profileFrameImg" || key === "nameSideImg") ? 320 : 560;
-      const bytes = (key === "profileFrameImg" || key === "nameSideImg") ? 110000 : 170000;
+      const side = (key === "profileFrameImg" || key === "nameSideImg") ? 280 : 480;
+      const bytes = (key === "profileFrameImg" || key === "nameSideImg") ? 85000 : 115000;
       const result = await fitImageSafe(file, side, bytes);
       document.getElementById(key + "Input").value = result;
       document.getElementById("prev_" + key).src = result;
@@ -620,6 +642,8 @@
     function renderPostGroupsEditor() {
       const box = document.getElementById("postGroupsEditor");
       box.innerHTML = postGroupsData.map((grp, gIdx) => {
+        const count = (grp.items || []).length;
+        const sizeText = formatKb(getGroupByteSize(grp));
         const tiles = (grp.items || []).map((it, iIdx) => `
           <div class="post-edit-tile">
             <button type="button" class="tile-del-btn" onclick="removePostItem(${gIdx}, ${iIdx})">×</button>
@@ -632,10 +656,11 @@
 
         return `
           <div class="sub-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
               <input type="text" class="input-box" style="margin-bottom:0; flex:1;" value="${escapeHtml(grp.title)}" oninput="postGroupsData[${gIdx}].title = this.value">
               <button type="button" class="btn-del" onclick="removePostGroup(${gIdx})">ลบหมวด</button>
             </div>
+            <div class="group-meta-line">จำนวน ${count} รูป • พื้นที่หมวดนี้ ${sizeText} / 830 KB</div>
             <label class="btn-small" style="display:inline-block; cursor:pointer;">
               + เพิ่มรูปโพสต์ (เลือกได้หลายรูป)
               <input type="file" accept="image/*" multiple style="display:none;" onchange="onPickPostImages(this, ${gIdx})">
@@ -660,9 +685,9 @@
     async function onPickPostImages(input, gIdx) {
       const files = input.files;
       if (!files || !files.length) return;
-      setNote("กำลังเตรียมรูปโพสต์...");
+      setNote("กำลังบีบอัดรูปโพสต์...");
       for (let i = 0; i < files.length; i++) {
-        const imgUrl = await fitImageSafe(files[i], 640, 160000);
+        const imgUrl = await fitImageSafe(files[i], 460, 95000);
         postGroupsData[gIdx].items.push({ image: imgUrl, caption: "" });
       }
       renderPostGroupsEditor();
@@ -681,7 +706,13 @@
       btn.textContent = "กำลังบันทึก... ⏳";
       setNote("กำลังบันทึกข้อมูล...");
 
-      const payload = {
+      const cleanGroups = postGroupsData.map((g, idx) => ({
+        title: (g.title && g.title.trim()) || ("from " + (idx + 1)),
+        order: idx,
+        items: (g.items || []).filter(it => it && it.image)
+      }));
+
+      const mainPayload = {
         welcomeImg: document.getElementById("welcomeImgInput").value.trim() || DEFAULTS.welcomeImg,
         welcomeMessage: document.getElementById("welcomeMessageInput").value.trim() || DEFAULTS.welcomeMessage,
         goToWebsiteLabel: document.getElementById("goToWebsiteLabelInput").value.trim() || DEFAULTS.goToWebsiteLabel,
@@ -692,20 +723,36 @@
         shopName: document.getElementById("shopNameInput").value.trim() || DEFAULTS.shopName,
         bioText: document.getElementById("bioTextInput").value,
         contacts: contactsData.filter(c => (c.label && c.label.trim()) || (c.url && c.url.trim())),
-        postGroups: postGroupsData.map((g, idx) => ({
-          title: (g.title && g.title.trim()) || ("from " + (idx + 1)),
-          items: (g.items || []).filter(it => it && it.image)
-        })),
+        postGroups: [],
         footerThanks: document.getElementById("footerThanksInput").value.trim() || DEFAULTS.footerThanks,
         musicUrl: document.getElementById("musicUrlInput").value.trim() || DEFAULT_MUSIC
       };
 
       try {
-        const bytes = new Blob([JSON.stringify(payload)]).size;
-        if (bytes > MAX_DOC_BYTES) {
-          throw new Error("ขนาดข้อมูลรวมกันใหญ่เกิน 1MB ของฐานข้อมูล กรุณาลดจำนวนรูปหรือใช้ลิงก์รูป URL สำหรับบางรูปค่ะ");
+        const mainBytes = new Blob([JSON.stringify(mainPayload)]).size;
+        if (mainBytes > MAX_DOC_BYTES) {
+          throw new Error("รูปในส่วนโปรไฟล์/หน้าแรกใหญ่เกิน 1MB กรุณาลดขนาดรูปหรือใช้ลิงก์ URL ค่ะ");
         }
-        await db.collection(DB_COLLECTION).doc("main").set(payload, { merge: true });
+
+        for (let i = 0; i < cleanGroups.length; i++) {
+          const gBytes = new Blob([JSON.stringify(cleanGroups[i])]).size;
+          if (gBytes > MAX_DOC_BYTES) {
+            throw new Error(`หมวด "${cleanGroups[i].title}" มีรูปเยอะ/ใหญ่เกิน 1MB กรุณาลดรูปในหมวดนี้หรือใช้ลิงก์ URL ค่ะ`);
+          }
+        }
+
+        await db.collection(DB_COLLECTION).doc("main").set(mainPayload, { merge: true });
+
+        const existingSnap = await db.collection(POST_GROUPS_COLLECTION).get();
+        const batch = db.batch();
+        existingSnap.forEach(d => batch.delete(d.ref));
+
+        cleanGroups.forEach((grp, idx) => {
+          const ref = db.collection(POST_GROUPS_COLLECTION).doc("group_" + idx);
+          batch.set(ref, grp);
+        });
+
+        await batch.commit();
         setNote("บันทึกข้อมูลสำเร็จแล้วค่ะ หน้าเว็บอัปเดตทันที");
         alert("บันทึกข้อมูลสำเร็จแล้วค่ะ! ♡");
       } catch (err) {
